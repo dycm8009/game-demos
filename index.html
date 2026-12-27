@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>游戏 Demo 合集</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#0b0b10;color:#fff;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none}
+#feed{position:fixed;inset:0;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.card{position:absolute;left:0;width:100%;height:100%;background:#000}
+.card iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.info{position:absolute;left:0;right:56px;bottom:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.65));pointer-events:none}
+.info b{font-size:18px}.info p{font-size:13px;opacity:.85;margin-top:4px}
+.info i{font-style:normal;font-size:11px;background:rgba(255,255,255,.2);padding:2px 8px;border-radius:9px;margin-left:8px}
+#edge{position:fixed;top:0;right:0;width:48px;height:100%;z-index:5;touch-action:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06))}
+#edge:before{content:"";position:absolute;left:21px;top:50%;width:4px;height:56px;margin-top:-28px;border-radius:2px;background:rgba(255,255,255,.35)}
+.btn{position:fixed;right:6px;z-index:6;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:16px}
+#up{top:calc(50% - 90px)}#dn{top:calc(50% + 54px)}
+#cnt{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:6;font-size:12px;opacity:.75;pointer-events:none}
+#hint{position:fixed;z-index:7;right:56px;top:50%;font-size:12px;background:rgba(0,0,0,.6);padding:6px 10px;border-radius:10px;transition:opacity .6s;pointer-events:none}
+</style></head><body>
+<div id="feed"></div>
+<div id="edge"></div>
+<button class="btn" id="up">▲</button><button class="btn" id="dn">▼</button>
+<div id="cnt"></div><div id="hint">在右侧边缘上下滑切换游戏</div>
+<script>
+(function(){
+var G=[],cur=0,H=innerHeight,feed=document.getElementById('feed'),cards=[];
+var demo=/[?&]demo/.test(location.search)?'?demo':'';
+function load(i,on){
+ var c=cards[i];if(!c)return;var f=c.querySelector('iframe');
+ if(on&&!f){f=document.createElement('iframe');f.src='games/'+G[i].id+'/index.html'+demo;f.allow='autoplay';c.insertBefore(f,c.firstChild);}
+ if(!on&&f){f.remove();}
+}
+function show(i,anim){
+ cur=Math.max(0,Math.min(G.length-1,i));
+ feed.style.transition=anim===false?'none':'';
+ feed.style.transform='translateY('+(-cur*H)+'px)';
+ for(var k=0;k<G.length;k++)load(k,Math.abs(k-cur)<=1);
+ document.getElementById('cnt').textContent=(cur+1)+' / '+G.length;
+ try{history.replaceState(null,'','#'+G[cur].id)}catch(e){}
+}
+function build(){
+ G.forEach(function(g,i){
+  var c=document.createElement('div');c.className='card';c.style.top=(i*100)+'%';
+  c.innerHTML='<div class="info"><b></b><i></i><p></p></div>';
+  c.querySelector('b').textContent=g.title;c.querySelector('i').textContent=g.tag||'';c.querySelector('p').textContent=g.desc||'';
+  feed.appendChild(c);cards.push(c);
+ });
+ var h=location.hash.slice(1),idx=G.findIndex(function(g){return g.id===h});
+ show(idx>=0?idx:0,false);
+}
+fetch('games.json').then(function(r){return r.json()}).then(function(j){G=j;build();});
+var edge=document.getElementById('edge'),y0=0,dy=0,drag=false;
+edge.addEventListener('pointerdown',function(e){drag=true;y0=e.clientY;dy=0;edge.setPointerCapture(e.pointerId);feed.style.transition='none';hide()});
+edge.addEventListener('pointermove',function(e){if(!drag)return;dy=e.clientY-y0;feed.style.transform='translateY('+(-cur*H+dy)+'px)'});
+function end(){if(!drag)return;drag=false;if(dy<-H*0.12)show(cur+1);else if(dy>H*0.12)show(cur-1);else show(cur);}
+edge.addEventListener('pointerup',end);edge.addEventListener('pointercancel',end);
+document.getElementById('up').onclick=function(){show(cur-1)};
+document.getElementById('dn').onclick=function(){show(cur+1)};
+addEventListener('keydown',function(e){if(e.key==='ArrowDown'||e.key==='PageDown')show(cur+1);if(e.key==='ArrowUp'||e.key==='PageUp')show(cur-1)});
+var wl=0;edge.addEventListener('wheel',function(e){var n=Date.now();if(n-wl<500)return;wl=n;show(cur+(e.deltaY>0?1:-1))},{passive:true});
+addEventListener('resize',function(){H=innerHeight;show(cur,false)});
+function hide(){document.getElementById('hint').style.opacity=0}
+setTimeout(hide,4500);
+})();
+</script></body></html>

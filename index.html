@@ -8,9 +8,9 @@ html,body{height:100%;background:#0b0b10;color:#fff;font-family:-apple-system,"P
 #feed{position:fixed;inset:0;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
 .card{position:absolute;left:0;width:100%;height:100%;background:#000}
 .card iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-.info{position:absolute;left:0;right:56px;bottom:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.65));pointer-events:none}
+.info{position:absolute;left:12px;top:calc(40px + env(safe-area-inset-top));max-width:58%;color:#fff;text-shadow:0 1px 4px rgba(90,20,50,.6);pointer-events:none;opacity:.8}
 .info b{font-size:18px}.info p{font-size:13px;opacity:.85;margin-top:4px}
-.info i{font-style:normal;font-size:11px;background:rgba(255,255,255,.2);padding:2px 8px;border-radius:9px;margin-left:8px}
+.info i{font-style:normal;font-size:11px;background:rgba(255,255,255,.25);padding:2px 8px;border-radius:9px;margin-left:8px}
 #edge{position:fixed;top:0;right:0;width:48px;height:100%;z-index:5;touch-action:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.06))}
 #edge:before{content:"";position:absolute;left:21px;top:50%;width:4px;height:56px;margin-top:-28px;border-radius:2px;background:rgba(255,255,255,.35)}
 .btn{position:fixed;right:6px;z-index:6;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:16px}
@@ -50,6 +50,7 @@ function build(){
  show(idx>=0?idx:0,false);
 }
 fetch('games.json').then(function(r){return r.json()}).then(function(j){G=j;build();});
+// edge swipe
 var edge=document.getElementById('edge'),y0=0,dy=0,drag=false;
 edge.addEventListener('pointerdown',function(e){drag=true;y0=e.clientY;dy=0;edge.setPointerCapture(e.pointerId);feed.style.transition='none';hide()});
 edge.addEventListener('pointermove',function(e){if(!drag)return;dy=e.clientY-y0;feed.style.transform='translateY('+(-cur*H+dy)+'px)'});
